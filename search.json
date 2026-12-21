@@ -1,0 +1,12 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "DECTRIS AgBh, LaB6, and background",
+    "section": "",
+    "text": "AgBh, LaB6, and background\nThis page is the first look at three DECTRIS frames from the in-vivo machine: silver behenate (AgBh), lanthanum hexaboride (LaB6), and an empty-beam background. Each frame is azimuthally integrated with the current PONI. The three I(q) curves are drawn together on a linear scale, starting at 0.75 nm⁻¹.\nThe detector is an EIGER2 CdTe 500K, 512 × 1028 pixels of 75 µm. The wavelength is 0.56 Å. The geometry is auto_poni.poni: distance 367.3 mm, PONI1 19.37 mm, PONI2 1.41 mm.\nAgBh is the TIFF sample_sample_main_108_20261219T221736Z.tif. No exposure header sits next to that file, so the frame is treated as a 180 s exposure, matching the LaB6 and background frames. Pixels equal to the DECTRIS no-data value are set to NaN, then the image is 3×3 median filtered, divided by exposure, and clipped at zero. LaB6 and background are the processed arrays from sample_38_LaB6_180s_Dectris_20261221 and sample_39_BG_180s_Dectris_20261221. Integration uses pyFAI, 2000 bins in q, and the background mask bg_mask.npy.\n\n\nCode\nimport matplotlib.pyplot as plt\n\nfig, ax = plt.subplots()\nfor label, key, color in CURVES:\n    q, intensity = curves[key]\n    ax.plot(q, intensity, color=color, lw=1.2, label=label)\n\nymax = max(imax_agbh, imax_lab6, imax_bg) * 1.15\nax.set_xlim(XMIN_NM, q_hi)\nax.set_ylim(0.0, ymax)\nax.set_xlabel(r\"$q$ (nm$^{-1}$)\")\nax.set_ylabel(\"I (counts s$^{-1}$)\")\nax.set_title(\"DECTRIS I(q), linear\")\nfor order in range(1, 8):\n    q_ring = agbh_ring_q_nm(order)\n    if XMIN_NM &lt;= q_ring &lt;= q_hi:\n        ax.axvline(q_ring, color=\"#1f77b4\", lw=0.6, alpha=0.35)\nax.legend(frameon=False)\nfig.tight_layout()\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Linear I(q) of DECTRIS AgBh, LaB6, and background from 0.75 nm⁻¹. Vertical lines mark the first AgBh rings.\n\n\n\n\n\nFrom 0.75 nm⁻¹ the integrated q range runs to 23.47 nm⁻¹. The first AgBh ring is at 1.076 nm⁻¹ and the second at 2.153 nm⁻¹.\nOn this linear scale the AgBh curve peaks at 0.6728 counts s⁻¹ near 1.037 nm⁻¹. The background peaks at 0.4017 counts s⁻¹ near 0.760 nm⁻¹. LaB6 peaks at 0.00430 counts s⁻¹ near 1.209 nm⁻¹, so it sits close to the baseline when the three curves share one linear axis.",
+    "crumbs": [
+      "AgBh, LaB6, and background"
+    ]
+  }
+]
