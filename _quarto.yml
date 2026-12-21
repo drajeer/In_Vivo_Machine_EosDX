@@ -1,0 +1,30 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "DECTRIS AgBh, LaB6, and background"
+  chapters:
+    - index.qmd
+
+format:
+  html:
+    toc: false
+    code-fold: true
+    fig-width: 10
+    fig-height: 6
+    include-in-header:
+      text: |
+        <style>
+        img.figure-img, .quarto-figure img, .cell-output-display img {
+          max-width: 100% !important;
+          height: auto !important;
+        }
+        .cell-output-display { overflow-x: visible !important; }
+        </style>
+
+jupyter: xrdanalysis
+
+execute:
+  warning: false
+  freeze: auto
