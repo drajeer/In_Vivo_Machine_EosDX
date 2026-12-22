@@ -3,7 +3,7 @@ project:
   output-dir: _book
 
 book:
-  title: "DECTRIS AgBh, LaB6, and background"
+  title: "Photon III and DECTRIS AgBh, LaB6, and background"
   chapters:
     - index.qmd
 

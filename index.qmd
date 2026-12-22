@@ -4,56 +4,151 @@
 #| include: false
 from dectris_iq import *
 
+frames = load_frames()
+photoniii_frames = load_photoniii_frames()
+bg_mask = load_mask()
 curves = load_curves()
-q_agbh, i_agbh = curves["agbh"]
-q_lab6, i_lab6 = curves["lab6"]
-q_bg, i_bg = curves["background"]
+bg_removed_curves = load_bg_removed_curves()
+photoniii_curves = load_photoniii_curves()
+photoniii_bg_removed_curves = load_photoniii_bg_removed_curves()
 
-imax_agbh = visible_max(q_agbh, i_agbh)
-imax_lab6 = visible_max(q_lab6, i_lab6)
-imax_bg = visible_max(q_bg, i_bg)
-qmax_agbh = q_at_max(q_agbh, i_agbh)
-qmax_lab6 = q_at_max(q_lab6, i_lab6)
-qmax_bg = q_at_max(q_bg, i_bg)
-q_lo = float(q_agbh[0])
-q_hi = float(q_agbh[-1])
+n_bg_mask = int(bg_mask.sum())
+n_nodata = int((~np.isfinite(frames["agbh"])).sum())
+n_mask_agbh = int(integration_mask(frames["agbh"], bg_mask).sum())
+n_pix = int(bg_mask.size)
+p3_shape = photoniii_frames["agbh"].shape
+d_shape = frames["agbh"].shape
+
+def peak_text(curves, key):
+    q, intensity = curves[key]
+    return visible_max(q, intensity), q_at_max(q, intensity)
+
+p3_agbh_max, p3_agbh_q = peak_text(photoniii_curves, "agbh")
+p3_lab6_max, p3_lab6_q = peak_text(photoniii_curves, "lab6")
+p3_bg_max, p3_bg_q = peak_text(photoniii_curves, "background")
+d_agbh_max, d_agbh_q = peak_text(curves, "agbh")
+d_lab6_max, d_lab6_q = peak_text(curves, "lab6")
+d_bg_max, d_bg_q = peak_text(curves, "background")
+d_agbh_bg_max, d_agbh_bg_q = peak_text(bg_removed_curves, "agbh")
+d_lab6_bg_max, d_lab6_bg_q = peak_text(bg_removed_curves, "lab6")
+p3_agbh_bg_max, p3_agbh_bg_q = peak_text(photoniii_bg_removed_curves, "agbh")
+p3_lab6_bg_max, p3_lab6_bg_q = peak_text(photoniii_bg_removed_curves, "lab6")
+q_hi = max(float(photoniii_curves["agbh"][0][-1]), float(curves["agbh"][0][-1]))
 ring1 = agbh_ring_q_nm(1)
 ring2 = agbh_ring_q_nm(2)
+ymax_agbh = panel_ymax((photoniii_curves["agbh"], photoniii_bg_removed_curves["agbh"], curves["agbh"], bg_removed_curves["agbh"]))
+ymax_lab6 = panel_ymax((photoniii_curves["lab6"], photoniii_bg_removed_curves["lab6"], curves["lab6"], bg_removed_curves["lab6"]))
+ymax_bg = panel_ymax((photoniii_curves["background"], curves["background"]))
+p3_lab6_peaks = [float(photoniii_curves["lab6"][0][p]) for p in find_curve_peaks(*photoniii_curves["lab6"])]
+d_lab6_peaks = [float(curves["lab6"][0][p]) for p in find_curve_peaks(*curves["lab6"])]
+p3_lab6_peak_text = ", ".join(f"{q:.3f}" for q in p3_lab6_peaks)
+d_lab6_peak_text = ", ".join(f"{q:.3f}" for q in d_lab6_peaks)
+p3_agbh_peaks = [float(photoniii_curves["agbh"][0][p]) for p in agbh_later_peak_indices(*photoniii_curves["agbh"])]
+d_agbh_peaks = [float(curves["agbh"][0][p]) for p in agbh_later_peak_indices(*curves["agbh"])]
+p3_agbh_peak_text = ", ".join(f"{q:.3f}" for q in p3_agbh_peaks)
+d_agbh_peak_text = ", ".join(f"{q:.3f}" for q in d_agbh_peaks)
 ```
 
-This page is the first look at three DECTRIS frames from the in-vivo machine: silver behenate (AgBh), lanthanum hexaboride (LaB6), and an empty-beam background. Each frame is azimuthally integrated with the current PONI. The three I(q) curves are drawn together on a linear scale, starting at `{python} f"{XMIN_NM:.2f}"` nm⁻¹.
+This page compares Photon III and DECTRIS frames of silver behenate (AgBh), lanthanum hexaboride (LaB6), and an empty-beam background. The figure is a 3 × 3 grid: Photon III images on the top row, DECTRIS images on the middle row, and linear I(q) plots on the bottom row, starting at `{python} f"{XMIN_NM:.2f}"` nm⁻¹.
 
-The detector is an EIGER2 CdTe 500K, 512 × 1028 pixels of 75 µm. The wavelength is 0.56 Å. The geometry is `auto_poni.poni`: distance `{python} f"{load_integrator().dist * 1000:.1f}"` mm, PONI1 `{python} f"{load_integrator().poni1 * 1000:.2f}"` mm, PONI2 `{python} f"{load_integrator().poni2 * 1000:.2f}"` mm.
+Photon III is `{python} f"{p3_shape[0]}"` × `{python} f"{p3_shape[1]}"` pixels. The processed frames and integration JSON files are from `sample_1298_AgBh_180s_20261217`, `sample_1297_LaB6_180s_20261217`, and `sample_1299_Background_180s_20261217`. For AgBh and LaB6, the background-removed Photon III curves are the `integration_BGremoved.json` files from those same folders. DECTRIS is an EIGER2 CdTe 500K, `{python} f"{d_shape[0]}"` × `{python} f"{d_shape[1]}"` pixels of 75 µm. The wavelength is 0.56 Å. The DECTRIS geometry is `auto_poni.poni`: distance `{python} f"{load_integrator().dist * 1000:.1f}"` mm, PONI1 `{python} f"{load_integrator().poni1 * 1000:.2f}"` mm, PONI2 `{python} f"{load_integrator().poni2 * 1000:.2f}"` mm.
 
-AgBh is the TIFF `sample_sample_main_108_20261219T221736Z.tif`. No exposure header sits next to that file, so the frame is treated as a `{python} f"{EXPOSURE_S:.0f}"` s exposure, matching the LaB6 and background frames. Pixels equal to the DECTRIS no-data value are set to NaN, then the image is 3×3 median filtered, divided by exposure, and clipped at zero. LaB6 and background are the processed arrays from `sample_38_LaB6_180s_Dectris_20261221` and `sample_39_BG_180s_Dectris_20261221`. Integration uses pyFAI, 2000 bins in q, and the background mask `bg_mask.npy`.
+DECTRIS AgBh and LaB6 are the processed arrays and integration JSON files from `sample_44_DECTRIS_AgBh_180s_20261221` and `sample_45_DECTRIS_LaB6_180s_20261221`. Both are `{python} f"{EXPOSURE_S:.0f}"` s exposures. DECTRIS background is the processed array and integration JSON from `sample_39_BG_180s_Dectris_20261221`. For AgBh and LaB6, the background-removed I(q) curves are the `integration_BGremoved.json` files from those same sample folders.
+
+## Detector frames and I(q)
+
+The images are the processed frames on a log intensity scale, with contrast stretched from the `{python} f"{DISPLAY_LO_PCT:.0f}"`st to the `{python} f"{DISPLAY_HI_PCT:.0f}"`th percentile. On DECTRIS, cyan marks `bg_mask.npy`, the background pixels left out of the integration, and lime marks no-data pixels that are not already in that background mask. Each bottom panel overlays the Photon III and DECTRIS I(q) curves for that sample. For AgBh and LaB6, dashed lines are the background-removed curves. The y-limit is set from the intensity at or above `{python} f"{YMAX_QMIN_NM:.1f}"` nm⁻¹, so the later peaks stay visible and the low-q rise is clipped.
 
 ```{python}
-#| label: fig-linear-iq
-#| fig-cap: "Linear I(q) of DECTRIS AgBh, LaB6, and background from 0.75 nm⁻¹. Vertical lines mark the first AgBh rings."
+#| label: fig-grid
+#| fig-cap: "Photon III images on the top row, DECTRIS images on the middle row, and linear I(q) from 0.75 nm⁻¹ on the bottom row. Each I(q) y-limit is set from the intensity at or above 1.8 nm⁻¹. Photon III I(q) is from the integration JSON files. DECTRIS I(q) is from the JSON files. Dashed lines on AgBh and LaB6 are the background-removed curves. Peak q values are marked on the LaB6 plot. The 2nd, 3rd, and 4th AgBh peak q values are marked on the AgBh plot."
 #| echo: true
+#| fig-width: 12
+#| fig-height: 10
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
 
-fig, ax = plt.subplots()
-for label, key, color in CURVES:
-    q, intensity = curves[key]
-    ax.plot(q, intensity, color=color, lw=1.2, label=label)
+fig, axes = plt.subplots(3, 3, figsize=(12, 10), constrained_layout=True)
+for col, (label, key, _) in enumerate(CURVES):
+    ax = axes[0, col]
+    ax.imshow(display_image(photoniii_frames[key]), cmap="afmhot", origin="upper", interpolation="nearest")
+    ax.set_title(label)
+    ax.set_ylabel("Photon III\nrow (px)" if col == 0 else "row (px)")
+    ax.set_xlabel("column (px)")
 
-ymax = max(imax_agbh, imax_lab6, imax_bg) * 1.15
-ax.set_xlim(XMIN_NM, q_hi)
-ax.set_ylim(0.0, ymax)
-ax.set_xlabel(r"$q$ (nm$^{-1}$)")
-ax.set_ylabel("I (counts s$^{-1}$)")
-ax.set_title("DECTRIS I(q), linear")
-for order in range(1, 8):
-    q_ring = agbh_ring_q_nm(order)
-    if XMIN_NM <= q_ring <= q_hi:
-        ax.axvline(q_ring, color="#1f77b4", lw=0.6, alpha=0.35)
-ax.legend(frameon=False)
-fig.tight_layout()
+    ax = axes[1, col]
+    image = frames[key]
+    ax.imshow(display_image(image), cmap="afmhot", origin="upper", interpolation="nearest")
+    ax.imshow(
+        np.ma.masked_where(~bg_mask, np.ones(bg_mask.shape)),
+        cmap=ListedColormap(["#00e5ff"]),
+        origin="upper",
+        interpolation="nearest",
+        alpha=0.55,
+    )
+    nodata_only = (~np.isfinite(image)) & (~bg_mask)
+    if nodata_only.any():
+        ax.imshow(
+            np.ma.masked_where(~nodata_only, np.ones(nodata_only.shape)),
+            cmap=ListedColormap(["#7CFC00"]),
+            origin="upper",
+            interpolation="nearest",
+            alpha=0.85,
+        )
+    ax.set_ylabel("DECTRIS\nrow (px)" if col == 0 else "row (px)")
+    ax.set_xlabel("column (px)")
+
+    ax = axes[2, col]
+    q_p3, i_p3 = photoniii_curves[key]
+    q_d, i_d = curves[key]
+    ax.plot(q_p3, i_p3, color="#1f77b4", lw=1.2, label="Photon III")
+    ymax_curves = [(q_p3, i_p3), (q_d, i_d)]
+    q_hi_vals = [float(q_p3[-1]), float(q_d[-1])]
+    if key in photoniii_bg_removed_curves:
+        q_p3_bg, i_p3_bg = photoniii_bg_removed_curves[key]
+        ax.plot(q_p3_bg, i_p3_bg, color="#1f77b4", lw=1.2, ls="--", label="Photon III BG removed")
+        ymax_curves.append((q_p3_bg, i_p3_bg))
+        q_hi_vals.append(float(q_p3_bg[-1]))
+    ax.plot(q_d, i_d, color="#d62728", lw=1.2, label="DECTRIS")
+    if key in bg_removed_curves:
+        q_bg, i_bg = bg_removed_curves[key]
+        ax.plot(q_bg, i_bg, color="#d62728", lw=1.2, ls="--", label="DECTRIS BG removed")
+        ymax_curves.append((q_bg, i_bg))
+        q_hi_vals.append(float(q_bg[-1]))
+    ax.set_xlim(XMIN_NM, max(q_hi_vals))
+    ax.set_ylim(0.0, panel_ymax(ymax_curves))
+    peak_sets = []
+    if key == "lab6":
+        peak_sets = [
+            (q_p3, i_p3, "#1f77b4", 8, find_curve_peaks(q_p3, i_p3)),
+            (q_d, i_d, "#d62728", 16, find_curve_peaks(q_d, i_d)),
+        ]
+    elif key == "agbh":
+        peak_sets = [
+            (q_p3, i_p3, "#1f77b4", 8, agbh_later_peak_indices(q_p3, i_p3)),
+            (q_d, i_d, "#d62728", 16, agbh_later_peak_indices(q_d, i_d)),
+        ]
+    for q_peak, i_peak, color, yoff, peak_idx in peak_sets:
+        for p in peak_idx:
+            ax.plot(q_peak[p], i_peak[p], "o", color=color, ms=3.5)
+            ax.annotate(
+                f"{q_peak[p]:.3f}",
+                (q_peak[p], i_peak[p]),
+                textcoords="offset points",
+                xytext=(0, yoff),
+                ha="center",
+                fontsize=7,
+                color=color,
+            )
+    ax.set_xlabel(r"$q$ (nm$^{-1}$)")
+    ax.set_ylabel("I")
+    ax.legend(frameon=False, fontsize=7)
 plt.show()
 ```
 
-From `{python} f"{XMIN_NM:.2f}"` nm⁻¹ the integrated q range runs to `{python} f"{q_hi:.2f}"` nm⁻¹. The first AgBh ring is at `{python} f"{ring1:.3f}"` nm⁻¹ and the second at `{python} f"{ring2:.3f}"` nm⁻¹.
+The DECTRIS background mask covers `{python} f"{n_bg_mask}"` pixels, `{python} f"{100 * n_bg_mask / n_pix:.2f}"`% of that detector. Each DECTRIS frame also has `{python} f"{n_nodata}"` no-data pixels, including the module gap near column 512. After combining the two, each DECTRIS frame has `{python} f"{n_mask_agbh}"` masked pixels.
 
-On this linear scale the AgBh curve peaks at `{python} f"{imax_agbh:.4f}"` counts s⁻¹ near `{python} f"{qmax_agbh:.3f}"` nm⁻¹. The background peaks at `{python} f"{imax_bg:.4f}"` counts s⁻¹ near `{python} f"{qmax_bg:.3f}"` nm⁻¹. LaB6 peaks at `{python} f"{imax_lab6:.5f}"` counts s⁻¹ near `{python} f"{qmax_lab6:.3f}"` nm⁻¹, so it sits close to the baseline when the three curves share one linear axis.
+The AgBh y-limit is `{python} f"{ymax_agbh:.4f}"`, the LaB6 y-limit is `{python} f"{ymax_lab6:.5f}"`, and the background y-limit is `{python} f"{ymax_bg:.4f}"`. From `{python} f"{XMIN_NM:.2f}"` nm⁻¹ the Photon III AgBh curve peaks at `{python} f"{p3_agbh_max:.4f}"` near `{python} f"{p3_agbh_q:.3f}"` nm⁻¹, and the background-removed Photon III AgBh curve peaks at `{python} f"{p3_agbh_bg_max:.4f}"` near `{python} f"{p3_agbh_bg_q:.3f}"` nm⁻¹. The DECTRIS AgBh curve peaks at `{python} f"{d_agbh_max:.4f}"` near `{python} f"{d_agbh_q:.3f}"` nm⁻¹, and the background-removed DECTRIS AgBh curve peaks at `{python} f"{d_agbh_bg_max:.4f}"` near `{python} f"{d_agbh_bg_q:.3f}"` nm⁻¹. The first AgBh ring is at `{python} f"{ring1:.3f}"` nm⁻¹ and the second at `{python} f"{ring2:.3f}"` nm⁻¹. The marked 2nd, 3rd, and 4th AgBh peaks are `{python} p3_agbh_peak_text` nm⁻¹ on Photon III and `{python} d_agbh_peak_text` nm⁻¹ on DECTRIS.
+
+Photon III LaB6 peaks at `{python} f"{p3_lab6_max:.4f}"` near `{python} f"{p3_lab6_q:.3f}"` nm⁻¹, and the background-removed Photon III LaB6 curve peaks at `{python} f"{p3_lab6_bg_max:.4f}"` near `{python} f"{p3_lab6_bg_q:.3f}"` nm⁻¹. DECTRIS LaB6 peaks at `{python} f"{d_lab6_max:.5f}"` near `{python} f"{d_lab6_q:.3f}"` nm⁻¹, and the background-removed DECTRIS LaB6 curve peaks at `{python} f"{d_lab6_bg_max:.5f}"` near `{python} f"{d_lab6_bg_q:.3f}"` nm⁻¹. The marked LaB6 peak locations are `{python} p3_lab6_peak_text` nm⁻¹ on Photon III and `{python} d_lab6_peak_text` nm⁻¹ on DECTRIS. With the lower y-limit, the later LaB6 rings are visible on both detectors. Photon III background peaks at `{python} f"{p3_bg_max:.4f}"` near `{python} f"{p3_bg_q:.3f}"` nm⁻¹, and DECTRIS background peaks at `{python} f"{d_bg_max:.4f}"` near `{python} f"{d_bg_q:.3f}"` nm⁻¹.

@@ -6,6 +6,7 @@
 *.pyc
 .DS_Store
 
-# Detector frames stay local. The published page is the rendered HTML.
+# Detector frames and integration JSON stay local. The published page is the rendered HTML.
 /data/*.tif
 /data/*_processed.npy
+/data/*integration*.json
