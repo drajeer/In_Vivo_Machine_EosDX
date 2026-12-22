@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>DECTRIS AgBh, LaB6, and background</title>
+<title>Photon III and DECTRIS AgBh, LaB6, and background</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -144,7 +144,7 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">DECTRIS AgBh, LaB6, and background</a> 
+      <a href="./">Photon III and DECTRIS AgBh, LaB6, and background</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -171,7 +171,7 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">DECTRIS AgBh, LaB6, and background</h1>
+<h1 class="title">Photon III and DECTRIS AgBh, LaB6, and background</h1>
 </div>
 
 
@@ -190,50 +190,114 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
 
 <section id="agbh-lab6-and-background" class="level1 unnumbered">
 <h1 class="unnumbered">AgBh, LaB6, and background</h1>
-<p>This page is the first look at three DECTRIS frames from the in-vivo machine: silver behenate (AgBh), lanthanum hexaboride (LaB6), and an empty-beam background. Each frame is azimuthally integrated with the current PONI. The three I(q) curves are drawn together on a linear scale, starting at 0.75 nm⁻¹.</p>
-<p>The detector is an EIGER2 CdTe 500K, 512 × 1028 pixels of 75 µm. The wavelength is 0.56 Å. The geometry is <code>auto_poni.poni</code>: distance 367.3 mm, PONI1 19.37 mm, PONI2 1.41 mm.</p>
-<p>AgBh is the TIFF <code>sample_sample_main_108_20261219T221736Z.tif</code>. No exposure header sits next to that file, so the frame is treated as a 180 s exposure, matching the LaB6 and background frames. Pixels equal to the DECTRIS no-data value are set to NaN, then the image is 3×3 median filtered, divided by exposure, and clipped at zero. LaB6 and background are the processed arrays from <code>sample_38_LaB6_180s_Dectris_20261221</code> and <code>sample_39_BG_180s_Dectris_20261221</code>. Integration uses pyFAI, 2000 bins in q, and the background mask <code>bg_mask.npy</code>.</p>
-<div id="cell-fig-linear-iq" class="cell" data-execution_count="2">
+<p>This page compares Photon III and DECTRIS frames of silver behenate (AgBh), lanthanum hexaboride (LaB6), and an empty-beam background. The figure is a 3 × 3 grid: Photon III images on the top row, DECTRIS images on the middle row, and linear I(q) plots on the bottom row, starting at 0.75 nm⁻¹.</p>
+<p>Photon III is 512 × 768 pixels. The processed frames and integration JSON files are from <code>sample_1298_AgBh_180s_20261217</code>, <code>sample_1297_LaB6_180s_20261217</code>, and <code>sample_1299_Background_180s_20261217</code>. For AgBh and LaB6, the background-removed Photon III curves are the <code>integration_BGremoved.json</code> files from those same folders. DECTRIS is an EIGER2 CdTe 500K, 512 × 1028 pixels of 75 µm. The wavelength is 0.56 Å. The DECTRIS geometry is <code>auto_poni.poni</code>: distance 367.3 mm, PONI1 19.37 mm, PONI2 1.41 mm.</p>
+<p>DECTRIS AgBh and LaB6 are the processed arrays and integration JSON files from <code>sample_44_DECTRIS_AgBh_180s_20261221</code> and <code>sample_45_DECTRIS_LaB6_180s_20261221</code>. Both are 180 s exposures. DECTRIS background is the processed array and integration JSON from <code>sample_39_BG_180s_Dectris_20261221</code>. For AgBh and LaB6, the background-removed I(q) curves are the <code>integration_BGremoved.json</code> files from those same sample folders.</p>
+<section id="detector-frames-and-iq" class="level2">
+<h2 class="anchored" data-anchor-id="detector-frames-and-iq">Detector frames and I(q)</h2>
+<p>The images are the processed frames on a log intensity scale, with contrast stretched from the 1st to the 98th percentile. On DECTRIS, cyan marks <code>bg_mask.npy</code>, the background pixels left out of the integration, and lime marks no-data pixels that are not already in that background mask. Each bottom panel overlays the Photon III and DECTRIS I(q) curves for that sample. For AgBh and LaB6, dashed lines are the background-removed curves. The y-limit is set from the intensity at or above 1.8 nm⁻¹, so the later peaks stay visible and the low-q rise is clipped.</p>
+<div id="cell-fig-grid" class="cell" data-fig-height="10" data-fig-width="12" data-execution_count="2">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, key, color <span class="kw">in</span> CURVES:</span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    q, intensity <span class="op">=</span> curves[key]</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    ax.plot(q, intensity, color<span class="op">=</span>color, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span>label)</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>ymax <span class="op">=</span> <span class="bu">max</span>(imax_agbh, imax_lab6, imax_bg) <span class="op">*</span> <span class="fl">1.15</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>ax.set_xlim(XMIN_NM, q_hi)</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>ax.set_ylim(<span class="fl">0.0</span>, ymax)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">q</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">nm</span><span class="dv">$^</span><span class="vs">{-1}</span><span class="dv">$</span><span class="kw">)</span><span class="vs">"</span>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"I (counts s$^{-1}$)"</span>)</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"DECTRIS I(q), linear"</span>)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> order <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">8</span>):</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    q_ring <span class="op">=</span> agbh_ring_q_nm(order)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> XMIN_NM <span class="op">&lt;=</span> q_ring <span class="op">&lt;=</span> q_hi:</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        ax.axvline(q_ring, color<span class="op">=</span><span class="st">"#1f77b4"</span>, lw<span class="op">=</span><span class="fl">0.6</span>, alpha<span class="op">=</span><span class="fl">0.35</span>)</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>ax.legend(frameon<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.colors <span class="im">import</span> ListedColormap</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">10</span>), constrained_layout<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> col, (label, key, _) <span class="kw">in</span> <span class="bu">enumerate</span>(CURVES):</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> axes[<span class="dv">0</span>, col]</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    ax.imshow(display_image(photoniii_frames[key]), cmap<span class="op">=</span><span class="st">"afmhot"</span>, origin<span class="op">=</span><span class="st">"upper"</span>, interpolation<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    ax.set_title(label)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"Photon III</span><span class="ch">\n</span><span class="st">row (px)"</span> <span class="cf">if</span> col <span class="op">==</span> <span class="dv">0</span> <span class="cf">else</span> <span class="st">"row (px)"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"column (px)"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> axes[<span class="dv">1</span>, col]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    image <span class="op">=</span> frames[key]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    ax.imshow(display_image(image), cmap<span class="op">=</span><span class="st">"afmhot"</span>, origin<span class="op">=</span><span class="st">"upper"</span>, interpolation<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    ax.imshow(</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        np.ma.masked_where(<span class="op">~</span>bg_mask, np.ones(bg_mask.shape)),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        cmap<span class="op">=</span>ListedColormap([<span class="st">"#00e5ff"</span>]),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        origin<span class="op">=</span><span class="st">"upper"</span>,</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        interpolation<span class="op">=</span><span class="st">"nearest"</span>,</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span><span class="fl">0.55</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    nodata_only <span class="op">=</span> (<span class="op">~</span>np.isfinite(image)) <span class="op">&amp;</span> (<span class="op">~</span>bg_mask)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> nodata_only.<span class="bu">any</span>():</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>        ax.imshow(</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>            np.ma.masked_where(<span class="op">~</span>nodata_only, np.ones(nodata_only.shape)),</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>            cmap<span class="op">=</span>ListedColormap([<span class="st">"#7CFC00"</span>]),</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>            origin<span class="op">=</span><span class="st">"upper"</span>,</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>            interpolation<span class="op">=</span><span class="st">"nearest"</span>,</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>            alpha<span class="op">=</span><span class="fl">0.85</span>,</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"DECTRIS</span><span class="ch">\n</span><span class="st">row (px)"</span> <span class="cf">if</span> col <span class="op">==</span> <span class="dv">0</span> <span class="cf">else</span> <span class="st">"row (px)"</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="st">"column (px)"</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> axes[<span class="dv">2</span>, col]</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    q_p3, i_p3 <span class="op">=</span> photoniii_curves[key]</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>    q_d, i_d <span class="op">=</span> curves[key]</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>    ax.plot(q_p3, i_p3, color<span class="op">=</span><span class="st">"#1f77b4"</span>, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="st">"Photon III"</span>)</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    ymax_curves <span class="op">=</span> [(q_p3, i_p3), (q_d, i_d)]</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>    q_hi_vals <span class="op">=</span> [<span class="bu">float</span>(q_p3[<span class="op">-</span><span class="dv">1</span>]), <span class="bu">float</span>(q_d[<span class="op">-</span><span class="dv">1</span>])]</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> key <span class="kw">in</span> photoniii_bg_removed_curves:</span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        q_p3_bg, i_p3_bg <span class="op">=</span> photoniii_bg_removed_curves[key]</span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>        ax.plot(q_p3_bg, i_p3_bg, color<span class="op">=</span><span class="st">"#1f77b4"</span>, lw<span class="op">=</span><span class="fl">1.2</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Photon III BG removed"</span>)</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        ymax_curves.append((q_p3_bg, i_p3_bg))</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>        q_hi_vals.append(<span class="bu">float</span>(q_p3_bg[<span class="op">-</span><span class="dv">1</span>]))</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    ax.plot(q_d, i_d, color<span class="op">=</span><span class="st">"#d62728"</span>, lw<span class="op">=</span><span class="fl">1.2</span>, label<span class="op">=</span><span class="st">"DECTRIS"</span>)</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> key <span class="kw">in</span> bg_removed_curves:</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>        q_bg, i_bg <span class="op">=</span> bg_removed_curves[key]</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>        ax.plot(q_bg, i_bg, color<span class="op">=</span><span class="st">"#d62728"</span>, lw<span class="op">=</span><span class="fl">1.2</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"DECTRIS BG removed"</span>)</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>        ymax_curves.append((q_bg, i_bg))</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>        q_hi_vals.append(<span class="bu">float</span>(q_bg[<span class="op">-</span><span class="dv">1</span>]))</span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    ax.set_xlim(XMIN_NM, <span class="bu">max</span>(q_hi_vals))</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    ax.set_ylim(<span class="fl">0.0</span>, panel_ymax(ymax_curves))</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    peak_sets <span class="op">=</span> []</span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> key <span class="op">==</span> <span class="st">"lab6"</span>:</span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>        peak_sets <span class="op">=</span> [</span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>            (q_p3, i_p3, <span class="st">"#1f77b4"</span>, <span class="dv">8</span>, find_curve_peaks(q_p3, i_p3)),</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>            (q_d, i_d, <span class="st">"#d62728"</span>, <span class="dv">16</span>, find_curve_peaks(q_d, i_d)),</span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>        ]</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> key <span class="op">==</span> <span class="st">"agbh"</span>:</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>        peak_sets <span class="op">=</span> [</span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>            (q_p3, i_p3, <span class="st">"#1f77b4"</span>, <span class="dv">8</span>, agbh_later_peak_indices(q_p3, i_p3)),</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>            (q_d, i_d, <span class="st">"#d62728"</span>, <span class="dv">16</span>, agbh_later_peak_indices(q_d, i_d)),</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>        ]</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> q_peak, i_peak, color, yoff, peak_idx <span class="kw">in</span> peak_sets:</span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> p <span class="kw">in</span> peak_idx:</span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>            ax.plot(q_peak[p], i_peak[p], <span class="st">"o"</span>, color<span class="op">=</span>color, ms<span class="op">=</span><span class="fl">3.5</span>)</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>            ax.annotate(</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>                <span class="ss">f"</span><span class="sc">{</span>q_peak[p]<span class="sc">:.3f}</span><span class="ss">"</span>,</span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>                (q_peak[p], i_peak[p]),</span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>                textcoords<span class="op">=</span><span class="st">"offset points"</span>,</span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>                xytext<span class="op">=</span>(<span class="dv">0</span>, yoff),</span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a>                ha<span class="op">=</span><span class="st">"center"</span>,</span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a>                fontsize<span class="op">=</span><span class="dv">7</span>,</span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a>                color<span class="op">=</span>color,</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a>    ax.set_xlabel(<span class="vs">r"</span><span class="dv">$</span><span class="vs">q</span><span class="dv">$</span><span class="vs"> </span><span class="kw">(</span><span class="vs">nm</span><span class="dv">$^</span><span class="vs">{-1}</span><span class="dv">$</span><span class="kw">)</span><span class="vs">"</span>)</span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a>    ax.set_ylabel(<span class="st">"I"</span>)</span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>    ax.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb1-79"><a href="#cb1-79" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-display">
-<div id="fig-linear-iq" class="quarto-float quarto-figure quarto-figure-center anchored">
+<div id="fig-grid" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-linear-iq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="index_files/figure-html/fig-linear-iq-output-1.png" width="949" height="564" class="figure-img">
+<div aria-describedby="fig-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="index_files/figure-html/fig-grid-output-1.png" width="1163" height="944" class="figure-img">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-linear-iq-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Linear I(q) of DECTRIS AgBh, LaB6, and background from 0.75 nm⁻¹. Vertical lines mark the first AgBh rings.
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Photon III images on the top row, DECTRIS images on the middle row, and linear I(q) from 0.75 nm⁻¹ on the bottom row. Each I(q) y-limit is set from the intensity at or above 1.8 nm⁻¹. Photon III I(q) is from the integration JSON files. DECTRIS I(q) is from the JSON files. Dashed lines on AgBh and LaB6 are the background-removed curves. Peak q values are marked on the LaB6 plot. The 2nd, 3rd, and 4th AgBh peak q values are marked on the AgBh plot.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>From 0.75 nm⁻¹ the integrated q range runs to 23.47 nm⁻¹. The first AgBh ring is at 1.076 nm⁻¹ and the second at 2.153 nm⁻¹.</p>
-<p>On this linear scale the AgBh curve peaks at 0.6728 counts s⁻¹ near 1.037 nm⁻¹. The background peaks at 0.4017 counts s⁻¹ near 0.760 nm⁻¹. LaB6 peaks at 0.00430 counts s⁻¹ near 1.209 nm⁻¹, so it sits close to the baseline when the three curves share one linear axis.</p>
+<p>The DECTRIS background mask covers 5128 pixels, 0.97% of that detector. Each DECTRIS frame also has 1039 no-data pixels, including the module gap near column 512. After combining the two, each DECTRIS frame has 5142 masked pixels.</p>
+<p>The AgBh y-limit is 0.1067, the LaB6 y-limit is 0.00638, and the background y-limit is 0.0674. From 0.75 nm⁻¹ the Photon III AgBh curve peaks at 0.5257 near 1.073 nm⁻¹, and the background-removed Photon III AgBh curve peaks at 0.5032 near 1.109 nm⁻¹. The DECTRIS AgBh curve peaks at 0.5561 near 1.018 nm⁻¹, and the background-removed DECTRIS AgBh curve peaks at 0.5303 near 1.030 nm⁻¹. The first AgBh ring is at 1.076 nm⁻¹ and the second at 2.153 nm⁻¹. The marked 2nd, 3rd, and 4th AgBh peaks are 2.211, 3.255, 4.310 nm⁻¹ on Photon III and 2.149, 3.233, 4.329 nm⁻¹ on DECTRIS.</p>
+<p>Photon III LaB6 peaks at 0.0598 near 0.753 nm⁻¹, and the background-removed Photon III LaB6 curve peaks at 0.0513 near 0.753 nm⁻¹. DECTRIS LaB6 peaks at 0.00531 near 22.073 nm⁻¹, and the background-removed DECTRIS LaB6 curve peaks at 0.00531 near 22.073 nm⁻¹. The marked LaB6 peak locations are 15.469, 21.860 nm⁻¹ on Photon III and 15.578, 22.073, 23.239 nm⁻¹ on DECTRIS. With the lower y-limit, the later LaB6 rings are visible on both detectors. Photon III background peaks at 0.6741 near 0.753 nm⁻¹, and DECTRIS background peaks at 0.4367 near 0.753 nm⁻¹.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
