@@ -6,10 +6,12 @@ book:
   title: "Detector upgrade"
   chapters:
     - index.qmd
+    - mechanical.qmd
+    - data.qmd
 
 format:
   html:
-    toc: true
+    toc: false
     code-fold: true
     fig-width: 10
     fig-height: 6

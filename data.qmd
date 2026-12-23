@@ -1,0 +1,106 @@
+# First look at the data {.unnumbered}
+
+```{python}
+#| include: false
+from dectris_iq import *
+
+frames = load_frames()
+photoniii_frames = load_photoniii_frames()
+bg_mask = load_mask()
+curves = load_curves()
+bg_removed_curves = load_bg_removed_curves()
+photoniii_curves = load_photoniii_curves()
+photoniii_bg_removed_curves = load_photoniii_bg_removed_curves()
+```
+
+This is the first data from the new setup, and only a first glance. The detector was significantly slanted, so making the geometry file was not ideal. More data is coming soon.
+
+These are calibration frames and curves from Photon III and DECTRIS. Photon III is on the top row, DECTRIS is on the middle row, and the plots are on the bottom row.
+
+```{python}
+#| label: fig-grid
+#| fig-cap: "Photon III frames on top, DECTRIS frames in the middle, and the matching curves below."
+#| echo: true
+#| fig-width: 12
+#| fig-height: 10
+
+import matplotlib.pyplot as plt
+from matplotlib.colors import ListedColormap
+
+fig, axes = plt.subplots(3, 3, figsize=(12, 10), constrained_layout=True)
+for col, (label, key, _) in enumerate(CURVES):
+    ax = axes[0, col]
+    ax.imshow(display_image(photoniii_frames[key]), cmap="afmhot", origin="upper", interpolation="nearest")
+    ax.set_title(label)
+    ax.set_ylabel("Photon III\nrow (px)" if col == 0 else "row (px)")
+    ax.set_xlabel("column (px)")
+
+    ax = axes[1, col]
+    image = frames[key]
+    ax.imshow(display_image(image), cmap="afmhot", origin="upper", interpolation="nearest")
+    ax.imshow(
+        np.ma.masked_where(~bg_mask, np.ones(bg_mask.shape)),
+        cmap=ListedColormap(["#00e5ff"]),
+        origin="upper",
+        interpolation="nearest",
+        alpha=0.55,
+    )
+    nodata_only = (~np.isfinite(image)) & (~bg_mask)
+    if nodata_only.any():
+        ax.imshow(
+            np.ma.masked_where(~nodata_only, np.ones(nodata_only.shape)),
+            cmap=ListedColormap(["#7CFC00"]),
+            origin="upper",
+            interpolation="nearest",
+            alpha=0.85,
+        )
+    ax.set_ylabel("DECTRIS\nrow (px)" if col == 0 else "row (px)")
+    ax.set_xlabel("column (px)")
+
+    ax = axes[2, col]
+    q_p3, i_p3 = photoniii_curves[key]
+    q_d, i_d = curves[key]
+    ax.plot(q_p3, i_p3, color="#1f77b4", lw=1.2, label="Photon III")
+    ymax_curves = [(q_p3, i_p3), (q_d, i_d)]
+    q_hi_vals = [float(q_p3[-1]), float(q_d[-1])]
+    if key in photoniii_bg_removed_curves:
+        q_p3_bg, i_p3_bg = photoniii_bg_removed_curves[key]
+        ax.plot(q_p3_bg, i_p3_bg, color="#1f77b4", lw=1.2, ls="--", label="Photon III BG removed")
+        ymax_curves.append((q_p3_bg, i_p3_bg))
+        q_hi_vals.append(float(q_p3_bg[-1]))
+    ax.plot(q_d, i_d, color="#d62728", lw=1.2, label="DECTRIS")
+    if key in bg_removed_curves:
+        q_bg, i_bg = bg_removed_curves[key]
+        ax.plot(q_bg, i_bg, color="#d62728", lw=1.2, ls="--", label="DECTRIS BG removed")
+        ymax_curves.append((q_bg, i_bg))
+        q_hi_vals.append(float(q_bg[-1]))
+    ax.set_xlim(XMIN_NM, max(q_hi_vals))
+    ax.set_ylim(0.0, panel_ymax(ymax_curves))
+    peak_sets = []
+    if key == "lab6":
+        peak_sets = [
+            (q_p3, i_p3, "#1f77b4", 8, find_curve_peaks(q_p3, i_p3)),
+            (q_d, i_d, "#d62728", 16, find_curve_peaks(q_d, i_d)),
+        ]
+    elif key == "agbh":
+        peak_sets = [
+            (q_p3, i_p3, "#1f77b4", 8, agbh_later_peak_indices(q_p3, i_p3)),
+            (q_d, i_d, "#d62728", 16, agbh_later_peak_indices(q_d, i_d)),
+        ]
+    for q_peak, i_peak, color, yoff, peak_idx in peak_sets:
+        for p in peak_idx:
+            ax.plot(q_peak[p], i_peak[p], "o", color=color, ms=3.5)
+            ax.annotate(
+                f"{q_peak[p]:.3f}",
+                (q_peak[p], i_peak[p]),
+                textcoords="offset points",
+                xytext=(0, yoff),
+                ha="center",
+                fontsize=7,
+                color=color,
+            )
+    ax.set_xlabel(r"$q$ (nm$^{-1}$)")
+    ax.set_ylabel("I")
+    ax.legend(frameon=False, fontsize=7)
+plt.show()
+```

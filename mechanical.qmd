@@ -1,0 +1,17 @@
+# Mechanical {.unnumbered}
+
+Many Bruker diffractometer parts are still connected. That complexity has made the work a little more challenging, and it brings no benefit to the measurement. The cabinet is crowded.
+
+![Inside the cabinet. Many Bruker diffractometer cables and modules are still connected.](images/cabinet.jpg){#fig-cabinet fig-alt="Crowded cabinet with Bruker cables and modules still connected"}
+
+Nitrogen was challenging at the start. We now have a monthly supplier. The flow is very slow, about 5 to 10 litres per hour, so a monthly refill of the 80 litre canister should be enough. The water chiller was larger than expected. Both will sit outside the system, in the corner of the room.
+
+::: {layout-ncol=2}
+![Water chiller beside the machine.](images/chiller.jpg){#fig-chiller fig-alt="Water chiller on a stand beside the machine"}
+
+![80 litre nitrogen canister.](images/nitrogen.jpg){#fig-nitrogen fig-alt="Nitrogen canister and regulator in the corner of the room"}
+:::
+
+The first custom detector holder is in place. A second holder is being printed so the detector can sit as close as possible to the shield. That lets the shield move away from the patient, which is more comfortable because the shield is no longer in the way of the head.
+
+![First custom detector holder.](images/detector-holder.jpg){#fig-holder fig-alt="DECTRIS detector on the first custom holder"}
