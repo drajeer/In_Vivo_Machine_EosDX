@@ -3,13 +3,13 @@ project:
   output-dir: _book
 
 book:
-  title: "Photon III and DECTRIS AgBh, LaB6, and background"
+  title: "Detector upgrade"
   chapters:
     - index.qmd
 
 format:
   html:
-    toc: false
+    toc: true
     code-fold: true
     fig-width: 10
     fig-height: 6
