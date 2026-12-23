@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Photon III and DECTRIS AgBh, LaB6, and background</title>
+<title>Detector upgrade</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -120,7 +120,7 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
 
 </head>
 
-<body class="nav-sidebar floating fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -129,7 +129,7 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">AgBh, LaB6, and background</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./index.html">What changed</a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -144,7 +144,7 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="./">Photon III and DECTRIS AgBh, LaB6, and background</a> 
+      <a href="./">Detector upgrade</a> 
     </div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
@@ -157,7 +157,7 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">AgBh, LaB6, and background</span></a>
+ <span class="menu-text">What changed</span></a>
   </div>
 </li>
     </ul>
@@ -165,13 +165,26 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#what-changed" id="toc-what-changed" class="nav-link active" data-scroll-target="#what-changed">What changed</a>
+  <ul class="collapse">
+  <li><a href="#detector" id="toc-detector" class="nav-link" data-scroll-target="#detector">Detector</a></li>
+  <li><a href="#mechanical" id="toc-mechanical" class="nav-link" data-scroll-target="#mechanical">Mechanical</a></li>
+  <li><a href="#first-look-at-the-data" id="toc-first-look-at-the-data" class="nav-link" data-scroll-target="#first-look-at-the-data">First look at the data</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Photon III and DECTRIS AgBh, LaB6, and background</h1>
+<h1 class="title">Detector upgrade</h1>
 </div>
 
 
@@ -188,14 +201,72 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
 </header>
 
 
-<section id="agbh-lab6-and-background" class="level1 unnumbered">
-<h1 class="unnumbered">AgBh, LaB6, and background</h1>
-<p>This page compares Photon III and DECTRIS frames of silver behenate (AgBh), lanthanum hexaboride (LaB6), and an empty-beam background. The figure is a 3 × 3 grid: Photon III images on the top row, DECTRIS images on the middle row, and linear I(q) plots on the bottom row, starting at 0.75 nm⁻¹.</p>
-<p>Photon III is 512 × 768 pixels. The processed frames and integration JSON files are from <code>sample_1298_AgBh_180s_20261217</code>, <code>sample_1297_LaB6_180s_20261217</code>, and <code>sample_1299_Background_180s_20261217</code>. For AgBh and LaB6, the background-removed Photon III curves are the <code>integration_BGremoved.json</code> files from those same folders. DECTRIS is an EIGER2 CdTe 500K, 512 × 1028 pixels of 75 µm. The wavelength is 0.56 Å. The DECTRIS geometry is <code>auto_poni.poni</code>: distance 367.3 mm, PONI1 19.37 mm, PONI2 1.41 mm.</p>
-<p>DECTRIS AgBh and LaB6 are the processed arrays and integration JSON files from <code>sample_44_DECTRIS_AgBh_180s_20261221</code> and <code>sample_45_DECTRIS_LaB6_180s_20261221</code>. Both are 180 s exposures. DECTRIS background is the processed array and integration JSON from <code>sample_39_BG_180s_Dectris_20261221</code>. For AgBh and LaB6, the background-removed I(q) curves are the <code>integration_BGremoved.json</code> files from those same sample folders.</p>
-<section id="detector-frames-and-iq" class="level2">
-<h2 class="anchored" data-anchor-id="detector-frames-and-iq">Detector frames and I(q)</h2>
-<p>The images are the processed frames on a log intensity scale, with contrast stretched from the 1st to the 98th percentile. On DECTRIS, cyan marks <code>bg_mask.npy</code>, the background pixels left out of the integration, and lime marks no-data pixels that are not already in that background mask. Each bottom panel overlays the Photon III and DECTRIS I(q) curves for that sample. For AgBh and LaB6, dashed lines are the background-removed curves. The y-limit is set from the intensity at or above 1.8 nm⁻¹, so the later peaks stay visible and the low-q rise is clipped.</p>
+<section id="what-changed" class="level1 unnumbered">
+<h1 class="unnumbered">What changed</h1>
+<section id="detector" class="level2">
+<h2 class="anchored" data-anchor-id="detector">Detector</h2>
+<p>The new detector has less noise at low counts, and a slight increase in efficiency. The larger gain is smoother scans. Dead time is much shorter, so the scan no longer stalls.</p>
+<p>We kept the Bruker beamstop because we can now control it immediately. When the Bruker system ran the scan, there was about 10 seconds of dead time at the start and at the end. A semi-transparent beamstop is no longer needed.</p>
+</section>
+<section id="mechanical" class="level2">
+<h2 class="anchored" data-anchor-id="mechanical">Mechanical</h2>
+<p>Many Bruker diffractometer parts are still connected. That complexity has made the work a little more challenging, and it brings no benefit to the measurement. The cabinet is crowded.</p>
+<div id="fig-cabinet" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Crowded cabinet with Bruker cables and modules still connected">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cabinet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/cabinet.jpg" class="img-fluid figure-img" alt="Crowded cabinet with Bruker cables and modules still connected">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cabinet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Inside the cabinet. Many Bruker diffractometer cables and modules are still connected.
+</figcaption>
+</figure>
+</div>
+<p>Nitrogen was challenging at the start. We now have a monthly supplier. The flow is very slow, about 5 to 10 litres per hour, so a monthly refill of the 80 litre canister should be enough. The water chiller was larger than expected. Both will sit outside the system, in the corner of the room.</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-chiller" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Water chiller on a stand beside the machine">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-chiller-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/chiller.jpg" class="img-fluid figure-img" alt="Water chiller on a stand beside the machine">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-chiller-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Water chiller beside the machine.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-nitrogen" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Nitrogen canister and regulator in the corner of the room">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nitrogen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/nitrogen.jpg" class="img-fluid figure-img" alt="Nitrogen canister and regulator in the corner of the room">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nitrogen-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: 80 litre nitrogen canister.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>The first custom detector holder is in place. A second holder is being printed so the detector can sit as close as possible to the shield. That lets the shield move away from the patient, which is more comfortable because the shield is no longer in the way of the head.</p>
+<div id="fig-holder" class="quarto-float quarto-figure quarto-figure-center anchored" alt="DECTRIS detector on the first custom holder">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-holder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/detector-holder.jpg" class="img-fluid figure-img" alt="DECTRIS detector on the first custom holder">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-holder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: First custom detector holder.
+</figcaption>
+</figure>
+</div>
+<p>This page will be updated as more details come in.</p>
+</section>
+<section id="first-look-at-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="first-look-at-the-data">First look at the data</h2>
+<p>This is the first data from the new setup, and only a first glance. The detector was significantly slanted, so making the geometry file was not ideal. More data is coming soon.</p>
+<p>These are calibration frames and curves from Photon III and DECTRIS. Photon III is on the top row, DECTRIS is on the middle row, and the plots are on the bottom row.</p>
 <div id="cell-fig-grid" class="cell" data-fig-height="10" data-fig-width="12" data-execution_count="2">
 <details class="code-fold">
 <summary>Code</summary>
@@ -286,15 +357,12 @@ img.figure-img, .quarto-figure img, .cell-output-display img {
 <img src="index_files/figure-html/fig-grid-output-1.png" width="1163" height="944" class="figure-img">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Photon III images on the top row, DECTRIS images on the middle row, and linear I(q) from 0.75 nm⁻¹ on the bottom row. Each I(q) y-limit is set from the intensity at or above 1.8 nm⁻¹. Photon III I(q) is from the integration JSON files. DECTRIS I(q) is from the JSON files. Dashed lines on AgBh and LaB6 are the background-removed curves. Peak q values are marked on the LaB6 plot. The 2nd, 3rd, and 4th AgBh peak q values are marked on the AgBh plot.
+Figure&nbsp;5: Photon III frames on top, DECTRIS frames in the middle, and the matching curves below.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The DECTRIS background mask covers 5128 pixels, 0.97% of that detector. Each DECTRIS frame also has 1039 no-data pixels, including the module gap near column 512. After combining the two, each DECTRIS frame has 5142 masked pixels.</p>
-<p>The AgBh y-limit is 0.1067, the LaB6 y-limit is 0.00638, and the background y-limit is 0.0674. From 0.75 nm⁻¹ the Photon III AgBh curve peaks at 0.5257 near 1.073 nm⁻¹, and the background-removed Photon III AgBh curve peaks at 0.5032 near 1.109 nm⁻¹. The DECTRIS AgBh curve peaks at 0.5561 near 1.018 nm⁻¹, and the background-removed DECTRIS AgBh curve peaks at 0.5303 near 1.030 nm⁻¹. The first AgBh ring is at 1.076 nm⁻¹ and the second at 2.153 nm⁻¹. The marked 2nd, 3rd, and 4th AgBh peaks are 2.211, 3.255, 4.310 nm⁻¹ on Photon III and 2.149, 3.233, 4.329 nm⁻¹ on DECTRIS.</p>
-<p>Photon III LaB6 peaks at 0.0598 near 0.753 nm⁻¹, and the background-removed Photon III LaB6 curve peaks at 0.0513 near 0.753 nm⁻¹. DECTRIS LaB6 peaks at 0.00531 near 22.073 nm⁻¹, and the background-removed DECTRIS LaB6 curve peaks at 0.00531 near 22.073 nm⁻¹. The marked LaB6 peak locations are 15.469, 21.860 nm⁻¹ on Photon III and 15.578, 22.073, 23.239 nm⁻¹ on DECTRIS. With the lower y-limit, the later LaB6 rings are visible on both detectors. Photon III background peaks at 0.6741 near 0.753 nm⁻¹, and DECTRIS background peaks at 0.4367 near 0.753 nm⁻¹.</p>
 
 
 </section>
